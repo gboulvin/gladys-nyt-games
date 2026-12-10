@@ -1,41 +1,48 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
-//
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// Scene actions (manifest `scene_actions`). Scene TRIGGERS are fired by
+// src/games.js when a poll sees a change.
+// A scene action never fires a trigger itself (it would loop through a scene
+// bound to it): see `emit: false` in refreshGame.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { GAMES, refreshGame } from './games.js';
+import { errorMessage } from './messages.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+/**
+ * Refresh one game (by key) or all of them, publishing the states.
+ * Resolves the stats read per game; throws when nothing could be read.
+ */
+export async function refreshGames(gladys, config, gameKey) {
+  const games = gameKey && GAMES[gameKey] ? [GAMES[gameKey]] : Object.values(GAMES);
+  const results = await Promise.allSettled(
+    games.map((game) => refreshGame(gladys, game, config, { emit: false })),
+  );
+  const read = {};
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      read[games[index].key] = result.value;
+    } else {
+      logger.warn(`Refresh of ${games[index].key} failed: ${result.reason.message}`);
+    }
+  });
+  if (Object.keys(read).length === 0) {
+    // The message reaches the user (scene log, widget toast).
+    throw new Error(errorMessage(results[0].reason).en);
+  }
+  return read;
+}
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async refresh_stats(gladys, { fields, config }) {
+    logger.info(`Scene action refresh_stats <- ${fields.game ?? 'all'}`);
+    const read = await refreshGames(gladys, config, fields.game);
+    return {
+      games_refreshed: Object.keys(read).length,
+      wordle_current_streak: read.wordle?.current_streak ?? 0,
+      connections_current_streak: read.connections?.current_streak ?? 0,
+    };
   },
 };
