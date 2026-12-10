@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the NYT Games integration, created from the Gladys JavaScript template.
+- NYT Wordle, Spelling Bee and Connections devices: streaks, games played and won, words and pangrams found, read with the `NYT-S` cookie of the user.
+- Scene triggers `game_played` and `streak_lost`, scene action `refresh_stats`, dashboard widget `nyt_stats`, and a "Test the connection" button.
+- Descriptions and texts in English, French, German and Spanish, and documentation in the four languages.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1).
+
+### Removed
+
+- The template's demo devices (weather station, plug, light, switch, motion sensor, camera), the Open-Meteo driver and their manifest entries.
 
 [Unreleased]: https://github.com/gboulvin/gladys-nyt-games/commits/main

@@ -3,177 +3,369 @@
   "type": "device",
   "name": "NYT Games",
   "description": {
-    "en": "New York Times Wordle, Spelling Bee and Connections stats: streaks, games played",
-    "fr": "Intégration NYT Games pour Gladys Assistant.",
-    "de": "NYT Games-Integration für Gladys Assistant.",
-    "es": "Integración de NYT Games para Gladys Assistant."
+    "en": "NYT Wordle, Spelling Bee and Connections stats: streaks, games played",
+    "fr": "Statistiques NYT Wordle, Spelling Bee et Connections : séries, parties jouées",
+    "de": "NYT-Statistiken zu Wordle, Spelling Bee und Connections: Serien, Spiele",
+    "es": "Estadísticas NYT de Wordle, Spelling Bee y Connections: rachas y partidas"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-nyt-games:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-nyt-games/main/cover.png",
   "categories": ["services"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The New York Times has no public API key: paste the value of the NYT-S cookie of your logged-in nytimes.com session (browser developer tools, Storage/Cookies).",
+        "fr": "Le New York Times n'a pas de clé d'API publique : collez la valeur du cookie NYT-S de votre session nytimes.com connectée (outils de développement, Stockage/Cookies).",
+        "de": "Die New York Times hat keinen öffentlichen API-Schlüssel: Fügen Sie den Wert des NYT-S-Cookies Ihrer angemeldeten nytimes.com-Sitzung ein (Entwicklertools, Speicher/Cookies).",
+        "es": "El New York Times no tiene clave de API pública: pegue el valor de la cookie NYT-S de su sesión de nytimes.com (herramientas de desarrollo, Almacenamiento/Cookies)."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.home-assistant.io/integrations/nyt_games/",
+          "label": {
+            "en": "How to get the cookie (Home Assistant docs)",
+            "fr": "Obtenir le cookie (doc Home Assistant)",
+            "de": "Cookie beschaffen (Home-Assistant-Doku)",
+            "es": "Obtener la cookie (doc. de Home Assistant)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "nyt_cookie",
+      "type": "secret",
+      "label": {
+        "en": "NYT-S cookie",
+        "fr": "Cookie NYT-S",
+        "de": "NYT-S-Cookie",
+        "es": "Cookie NYT-S"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Value of the NYT-S cookie of your nytimes.com session.",
+        "fr": "Valeur du cookie NYT-S de votre session nytimes.com.",
+        "de": "Wert des NYT-S-Cookies Ihrer nytimes.com-Sitzung.",
+        "es": "Valor de la cookie NYT-S de su sesión de nytimes.com."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "placeholder": {
+        "en": "Long text from the browser",
+        "fr": "Long texte copié du navigateur",
+        "de": "Langer Text aus dem Browser",
+        "es": "Texto largo copiado del navegador"
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the stats are read, in seconds (5 minutes minimum).",
+        "fr": "Fréquence de lecture des stats, en secondes (5 minutes minimum).",
+        "de": "Wie oft die Statistiken gelesen werden, in Sekunden (mindestens 5 Minuten).",
+        "es": "Frecuencia de lectura de las estadísticas, en segundos (mínimo 5 minutos)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 900,
+      "min": 300,
+      "max": 86400
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "game_played",
+      "label": {
+        "en": "Game played",
+        "fr": "Partie jouée",
+        "de": "Spiel gespielt",
+        "es": "Partida jugada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A new game was played (detected at the next refresh).",
+        "fr": "Une nouvelle partie a été jouée (détectée au prochain rafraîchissement).",
+        "de": "Ein neues Spiel wurde gespielt (beim nächsten Abruf erkannt).",
+        "es": "Se jugó una nueva partida (detectada en la próxima actualización)."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "game",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Game",
+            "fr": "Jeu",
+            "de": "Spiel",
+            "es": "Juego"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "wordle",
+              "label": {
+                "en": "Wordle",
+                "fr": "Wordle",
+                "de": "Wordle",
+                "es": "Wordle"
+              }
+            },
+            {
+              "value": "spelling_bee",
+              "label": {
+                "en": "Spelling Bee",
+                "fr": "Spelling Bee",
+                "de": "Spelling Bee",
+                "es": "Spelling Bee"
+              }
+            },
+            {
+              "value": "connections",
+              "label": {
+                "en": "Connections",
+                "fr": "Connections",
+                "de": "Connections",
+                "es": "Connections"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "game",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Game",
+            "fr": "Jeu",
+            "de": "Spiel",
+            "es": "Juego"
+          }
+        },
+        {
+          "key": "games_played",
+          "type": "number",
+          "label": {
+            "en": "Games played",
+            "fr": "Parties jouées",
+            "de": "Gespielte Spiele",
+            "es": "Partidas jugadas"
+          }
+        },
+        {
+          "key": "current_streak",
+          "type": "number",
+          "label": {
+            "en": "Current streak",
+            "fr": "Série en cours",
+            "de": "Aktuelle Serie",
+            "es": "Racha actual"
+          }
+        }
+      ]
+    },
+    {
+      "key": "streak_lost",
+      "label": {
+        "en": "Streak lost",
+        "fr": "Série perdue",
+        "de": "Serie verloren",
+        "es": "Racha perdida"
+      },
+      "description": {
+        "en": "The current streak of Wordle or Connections dropped.",
+        "fr": "La série en cours de Wordle ou Connections a baissé.",
+        "de": "Die aktuelle Serie bei Wordle oder Connections ist gesunken.",
+        "es": "La racha actual de Wordle o Connections bajó."
+      },
+      "fields": [
+        {
+          "key": "game",
+          "type": "multi_select",
+          "label": {
+            "en": "Game",
+            "fr": "Jeu",
+            "de": "Spiel",
+            "es": "Juego"
+          },
+          "options": [
+            {
+              "value": "wordle",
+              "label": {
+                "en": "Wordle",
+                "fr": "Wordle",
+                "de": "Wordle",
+                "es": "Wordle"
+              }
+            },
+            {
+              "value": "connections",
+              "label": {
+                "en": "Connections",
+                "fr": "Connections",
+                "de": "Connections",
+                "es": "Connections"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "game",
+          "type": "string",
+          "label": {
+            "en": "Game",
+            "fr": "Jeu",
+            "de": "Spiel",
+            "es": "Juego"
+          }
+        },
+        {
+          "key": "previous_streak",
+          "type": "number",
+          "label": {
+            "en": "Streak lost",
+            "fr": "Série perdue",
+            "de": "Verlorene Serie",
+            "es": "Racha perdida"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_stats",
+      "label": {
+        "en": "Refresh NYT Games stats",
+        "fr": "Rafraîchir les stats NYT Games",
+        "de": "NYT-Games-Statistiken aktualisieren",
+        "es": "Actualizar estadísticas de NYT Games"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the stats now and update the devices.",
+        "fr": "Lit les stats maintenant et met à jour les appareils.",
+        "de": "Liest die Statistiken jetzt und aktualisiert die Geräte.",
+        "es": "Lee las estadísticas ahora y actualiza los dispositivos."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
+          "key": "game",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Game (all if empty)",
+            "fr": "Jeu (tous si vide)",
+            "de": "Spiel (alle, wenn leer)",
+            "es": "Juego (todos si vacío)"
+          },
+          "required": false,
+          "options": [
+            {
+              "value": "wordle",
+              "label": {
+                "en": "Wordle",
+                "fr": "Wordle",
+                "de": "Wordle",
+                "es": "Wordle"
+              }
+            },
+            {
+              "value": "spelling_bee",
+              "label": {
+                "en": "Spelling Bee",
+                "fr": "Spelling Bee",
+                "de": "Spelling Bee",
+                "es": "Spelling Bee"
+              }
+            },
+            {
+              "value": "connections",
+              "label": {
+                "en": "Connections",
+                "fr": "Connections",
+                "de": "Connections",
+                "es": "Connections"
+              }
+            }
+          ]
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "games_refreshed",
+          "type": "number",
+          "label": {
+            "en": "Games refreshed",
+            "fr": "Jeux rafraîchis",
+            "de": "Aktualisierte Spiele",
+            "es": "Juegos actualizados"
+          }
+        },
+        {
+          "key": "wordle_current_streak",
+          "type": "number",
+          "label": {
+            "en": "Wordle streak",
+            "fr": "Série Wordle",
+            "de": "Wordle-Serie",
+            "es": "Racha de Wordle"
+          }
+        },
+        {
+          "key": "connections_current_streak",
+          "type": "number",
+          "label": {
+            "en": "Connections streak",
+            "fr": "Série Connections",
+            "de": "Connections-Serie",
+            "es": "Racha de Connections"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "nyt_stats",
+      "label": {
+        "en": "NYT Games",
+        "fr": "NYT Games",
+        "de": "NYT Games",
+        "es": "NYT Games"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Wordle and Connections streaks, Spelling Bee words, refresh button.",
+        "fr": "Séries Wordle et Connections, mots Spelling Bee, bouton de rafraîchissement.",
+        "de": "Wordle- und Connections-Serien, Spelling-Bee-Wörter, Aktualisieren-Knopf.",
+        "es": "Rachas de Wordle y Connections, palabras de Spelling Bee, botón de actualizar."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 30
     }
   ]
 }
